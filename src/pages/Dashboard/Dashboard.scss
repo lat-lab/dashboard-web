@@ -1,0 +1,429 @@
+// RE100 중계거래 통합관제: 관제 화면 한 장. 화면 높이에 맞춰 채우고, 낮은 화면에서는 세로 스크롤이 생긴다
+.dashboard_page {
+  .dashboard_header {
+    flex: none;
+    padding: 14px 28px;
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+
+    h1 {
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 32px;
+      color: var(--ink);
+    }
+    .updated_at {
+      font-size: 13px;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .load_error {
+    flex: none;
+    margin: 12px 28px 0;
+    padding: 10px 14px;
+    border: 1px solid var(--red);
+    border-radius: 6px;
+    background: var(--red-bg);
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .dashboard_body {
+    min-height: 0;
+    grid-template-columns: minmax(300px, 24fr) minmax(440px, 40fr) minmax(400px, 30fr);
+    gap: 16px;
+    padding: 16px 28px 20px;
+  }
+  .center_column {
+    min-width: 0;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+
+  // 숫자는 자릿수가 바뀌어도 흔들리지 않게 같은 폭으로
+  .value,
+  .stat_row dd,
+  .energy_table td,
+  .consumer_row,
+  .total p {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .blue {
+    color: var(--blue);
+  }
+  .red {
+    color: var(--red);
+  }
+  .green {
+    color: var(--green);
+  }
+  .orange {
+    color: var(--orange);
+  }
+
+  // ---------- 차트 공통 ----------
+  .chart_title {
+    flex: none;
+    margin: 16px 0 6px;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  // 차트는 남은 높이를 모두 쓴다. 안쪽을 absolute 로 두어 Highcharts 가 정해진 크기를 읽게 한다
+  .chart_box {
+    position: relative;
+    flex: 1;
+    min-height: 160px;
+  }
+  .chart_fill {
+    position: absolute;
+    inset: 0;
+  }
+
+  // ---------- 공급 · A 발전소 ----------
+  .supply_panel {
+    .status_pill {
+      display: inline-block;
+      padding: 3px 14px;
+      border: 1px solid var(--green);
+      border-radius: 999px;
+      background: var(--green-bg);
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink);
+
+      &.partial {
+        border-color: var(--orange);
+        background: var(--orange-bg);
+      }
+      &.fault {
+        border-color: var(--red);
+        background: var(--red-bg);
+      }
+    }
+
+    // 설계서 비율: 위쪽(출력률)과 아래쪽(발전 추이)이 남는 높이를 2:3 으로 나눠 쓴다.
+    // 추이 그래프가 세로로 길어지면 막대의 오르내림이 과장되어 보인다
+    .output {
+      flex: 2 1 0;
+      min-height: 132px;
+      gap: 24px;
+      padding: 6px 8px 0;
+    }
+    // 출력률 도넛: --rate(0~100) 만큼 채운다. 화면 높이에 맞춰 커진다
+    .donut {
+      --size: clamp(120px, 17vh, 176px);
+      flex: none;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) calc(var(--rate) * 1%), var(--blue-pale) 0);
+    }
+    .donut_hole {
+      width: calc(var(--size) * 0.52);
+      height: calc(var(--size) * 0.52);
+      border-radius: 50%;
+      background: var(--white);
+
+      b {
+        font-weight: 700;
+        font-size: 22px;
+        line-height: 26px;
+        color: var(--blue);
+      }
+      span {
+        font-size: 11px;
+        color: var(--sub);
+      }
+    }
+    .output_text {
+      min-width: 0;
+
+      .label {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .value {
+        margin: 2px 0 8px;
+        font-size: 15px;
+        color: var(--sub);
+        white-space: nowrap;
+
+        b {
+          font-weight: 700;
+          font-size: 34px;
+          line-height: 40px;
+          color: var(--blue);
+        }
+      }
+      .sub {
+        font-size: 12px;
+        line-height: 20px;
+        color: var(--sub);
+      }
+    }
+
+    .stat_rows {
+      flex: none;
+      display: grid;
+      gap: clamp(6px, 0.8vh, 10px);
+      margin-top: 12px;
+    }
+    .stat_row {
+      padding: clamp(9px, 1.3vh, 14px) 12px;
+      border-radius: 4px;
+      background: var(--soft);
+
+      dt {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      dd {
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--ink);
+      }
+    }
+
+    .chart_box {
+      flex: 3 1 0;
+    }
+  }
+
+  // ---------- 실시간 수급 밸런스 ----------
+  .balance_panel {
+    .tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tile {
+      padding: 12px 14px 14px;
+      border-radius: 6px;
+      background: var(--soft);
+
+      .label {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .value {
+        margin-top: 8px;
+        font-size: 12px;
+        white-space: nowrap;
+
+        b {
+          font-weight: 700;
+          font-size: 26px;
+          line-height: 32px;
+        }
+      }
+    }
+
+    .mix_title {
+      margin: 14px 0 6px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .mix_bar {
+      gap: 2px;
+      height: 30px;
+      border-radius: 4px;
+      background: var(--soft);
+      overflow: hidden;
+
+      .segment {
+        flex: none;
+        min-width: 3px;
+        font-weight: 700;
+        font-size: 12px;
+        line-height: 30px;
+        color: var(--white);
+        white-space: nowrap;
+        overflow: hidden;
+
+        &.labeled {
+          padding: 0 10px;
+        }
+        &.re {
+          background: var(--blue);
+        }
+        // 한전 수전은 남은 폭을 모두 쓴다
+        &.grid_power {
+          flex: 1;
+          background: var(--red);
+          text-align: center;
+        }
+      }
+    }
+    .mix_legend {
+      gap: 18px;
+      margin-top: 8px;
+      list-style: none;
+      font-size: 12px;
+      color: var(--sub);
+
+      b {
+        font-weight: 700;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .key {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 6px;
+        border-radius: 2px;
+
+        &.re {
+          background: var(--blue);
+        }
+        &.grid_power {
+          background: var(--red);
+        }
+      }
+    }
+  }
+
+  // ---------- 금일 수급 추이 ----------
+  .trend_panel .chart_box {
+    min-height: 180px;
+  }
+
+  // ---------- 에너지량 ----------
+  .energy_table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+
+    th,
+    td {
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+    }
+    thead th {
+      background: var(--soft);
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--sub);
+      text-align: right;
+
+      &:first-child {
+        text-align: left;
+      }
+    }
+    tbody th {
+      width: 16%;
+      font-weight: 400;
+      color: var(--sub);
+      text-align: left;
+    }
+    td {
+      width: 28%;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: right;
+
+      &.blue {
+        color: var(--blue);
+      }
+      &.orange {
+        color: var(--orange);
+      }
+    }
+  }
+
+  // ---------- 수요 · RE100 수용가 ----------
+  .consumer_panel {
+    .total {
+      flex: none;
+      padding: 14px 18px;
+      border-radius: 6px;
+      background: var(--blue);
+      font-size: 14px;
+      color: var(--white);
+
+      p {
+        font-size: 14px;
+        color: var(--blue-pale);
+      }
+      b {
+        font-weight: 700;
+        font-size: 28px;
+        line-height: 34px;
+        color: var(--white);
+      }
+    }
+
+    .consumer_table {
+      min-height: 0;
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .consumer_row {
+      flex: 1;
+      display: grid;
+      // 이름·금일·당월 칸은 글자가 잘리지 않는 최소 폭을 지키고, 막대가 있는 칸이 남는 폭에 맞춰 줄어든다
+      grid-template-columns: minmax(104px, 1.15fr) minmax(0, 1.2fr) minmax(52px, 0.8fr) minmax(60px, 0.9fr);
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 4px;
+      background: var(--soft);
+      font-size: 14px;
+      color: var(--ink);
+
+      &.head {
+        flex: none;
+        min-height: 28px;
+        background: none;
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .right {
+        text-align: right;
+      }
+      .name b {
+        min-width: 0;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .current {
+        justify-content: flex-end;
+
+        b {
+          flex: none;
+          min-width: 44px;
+          font-weight: 700;
+          color: var(--blue);
+          text-align: right;
+        }
+      }
+      // 현재 수요 막대: 가장 큰 수용가 대비 길이
+      .bar {
+        flex: 1;
+        height: 14px;
+
+        i {
+          display: block;
+          height: 100%;
+          border-radius: 0 3px 3px 0;
+          background: var(--blue-light);
+        }
+      }
+    }
+
+    .status_legend {
+      flex: none;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+  }
+}
