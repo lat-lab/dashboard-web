@@ -13,7 +13,6 @@ function BalancePanel({balance}) {
   const hasBalance = hasValue(balance?.demandKw) && balance.demandKw > 0
   const reShare = hasBalance ? Math.min(((balance.reSupplyKw || 0) / balance.demandKw) * 100, 100) : 0
   const gridShare = hasBalance ? 100 - reShare : 0
-  const basisText = balance?.supplyBasis === 'DEMAND' ? '산단 집합수요' : '발전소 공급'
 
   return (
     <SectionCard className="balance_panel" title="실시간 수급 밸런스" right="산단 집합수요 = RE 공급 + 한전 수전">
@@ -44,10 +43,6 @@ function BalancePanel({balance}) {
         </div>
       </div>
 
-      <p className="mix_title">
-        수급 구성 (집합수요 {formatEnergy(balance?.demandKw)} kW 기준
-        {balance && ` · RE 공급 = ${basisText}의 ${formatValue(balance.supplyRatio, 0)}%`})
-      </p>
       <div className="mix_bar flex">
         {hasBalance && (
           <>
